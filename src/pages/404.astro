@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout lang="pt" altHref="/" title="Página não encontrada · Not Found" noindex>
+  <div class="flex flex-col items-center py-16 text-center">
+    <p class="font-display text-6xl font-bold text-accent-500">404</p>
+    <h1 class="mt-4 text-2xl font-bold tracking-tight">Página não encontrada · Not Found</h1>
+    <p class="mt-3 max-w-md text-neutral-600 dark:text-neutral-400">
+      O link pode estar quebrado ou a página foi movida.
+      <br />
+      Not found — this page may have moved or the link is broken.
+    </p>
+    <a
+      href="/"
+      class="mt-8 rounded-full bg-accent-600 px-5 py-2.5 text-sm font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-accent-700"
+    >
+      Voltar ao início · Back home
+    </a>
+  </div>
+</Layout>

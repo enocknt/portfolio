@@ -1,0 +1,31 @@
+---
+import { icons, iconColor } from '../data/icons';
+---
+
+<button
+  id="back-to-top"
+  type="button"
+  aria-label="Back to top"
+  class="fixed bottom-6 right-6 z-40 flex h-10 w-10 translate-y-4 cursor-pointer items-center justify-center rounded-full opacity-0 shadow-lg transition-all duration-300 pointer-events-none"
+  class:list={[iconColor.arrowUp]}
+>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+    <path d={icons.arrowUp} />
+  </svg>
+</button>
+
+<script is:inline>
+  const btn = document.getElementById('back-to-top');
+  if (btn) {
+    const toggle = () => {
+      const show = window.scrollY > 480;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+      btn.classList.toggle('translate-y-4', !show);
+      btn.classList.toggle('translate-y-0', show);
+    };
+    window.addEventListener('scroll', toggle, { passive: true });
+    toggle();
+    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+</script>

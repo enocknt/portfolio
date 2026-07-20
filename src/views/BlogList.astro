@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { ui } from '../i18n/ui';
+import { siteMeta, type Locale } from '../data/site';
+import { getBlogPosts } from '../data/blog';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const posts = await getBlogPosts();
+
+const altHref = lang === 'pt' ? '/en/blog' : '/blog';
+---
+
+<Layout lang={lang} altHref={altHref} title={t.sections.blogTitle}>
+  <SectionHeading icon="pencil" eyebrow={t.sections.blogEyebrow} title={t.sections.blogTitle} level="h1" />
+
+  {posts.length > 0 ? (
+    <div class="mt-8 space-y-4" data-reveal>
+      {posts.map((post) => (
+        <a href={post.link} target="_blank" rel="noopener" class="block rounded-xl border border-neutral-200 p-5 transition-all hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-md dark:border-neutral-800 dark:hover:border-rose-800">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 class="font-medium hover:text-accent-600 dark:hover:text-accent-400">{post.title}</h2>
+            <time class="shrink-0 text-xs text-neutral-500 dark:text-neutral-400" datetime={post.pubDate.toISOString()}>
+              {post.pubDate.toLocaleDateString(t.dateLocale, { day: '2-digit', month: 'long', year: 'numeric' })}
+            </time>
+          </div>
+          <p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">{post.excerpt}</p>
+          {post.categories.length > 0 && (
+            <div class="mt-3 flex flex-wrap gap-2">
+              {post.categories.map((category) => (
+                <span class="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+                  {category}
+                </span>
+              ))}
+            </div>
+          )}
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="mt-8 rounded-xl border border-dashed border-neutral-300 p-8 text-center dark:border-neutral-700">
+      <p class="text-neutral-600 dark:text-neutral-400">{t.blog.empty}</p>
+      <a
+        href={siteMeta.blogUrl}
+        target="_blank"
+        rel="noopener"
+        class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent-600 hover:text-accent-700 dark:text-accent-400"
+      >
+        {t.blog.viewBlog} →
+      </a>
+    </div>
+  )}
+</Layout>

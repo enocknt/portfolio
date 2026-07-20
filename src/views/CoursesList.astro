@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { courses } from '../data/courses';
+import { icons } from '../data/icons';
+import type { Locale } from '../data/site';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const altHref = lang === 'pt' ? '/en/courses' : '/cursos';
+---
+
+<Layout lang={lang} altHref={altHref} title={t.sections.coursesTitle}>
+  <SectionHeading icon="check" eyebrow={t.sections.coursesEyebrow} title={t.sections.coursesTitle} level="h1" />
+  <div class="mt-8 grid gap-3 sm:grid-cols-2" data-reveal>
+    {courses[lang].map((course) => (
+      <div class="flex items-start gap-3 rounded-xl border border-neutral-200 p-4 transition-all hover:-translate-y-0.5 hover:border-accent-200 hover:shadow-md dark:border-neutral-800 dark:hover:border-accent-800">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-accent-600 dark:bg-accent-900/30 dark:text-accent-400">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+            <path d={icons.check} />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="font-medium text-neutral-800 dark:text-neutral-200">{course.name}</p>
+          {(course.issuer || course.year) && (
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+              {course.issuer}
+              {course.issuer && course.year && ' · '}
+              {course.year}
+            </p>
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+</Layout>

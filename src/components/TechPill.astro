@@ -1,0 +1,34 @@
+---
+import { getTechIcon } from '../data/techIcons';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+const icon = getTechIcon(label);
+---
+
+<span class="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 py-1 pl-2 pr-3 text-xs text-neutral-700 transition-colors hover:bg-accent-50 hover:text-accent-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-accent-900/30 dark:hover:text-accent-300">
+  {icon && icon.outline && (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke={`#${icon.hex}`} stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 shrink-0">
+      <path d={icon.path} />
+    </svg>
+  )}
+  {icon && !icon.outline && icon.hex === icon.darkHex && (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={`#${icon.hex}`} class="h-3 w-3 shrink-0">
+      <path d={icon.path} />
+    </svg>
+  )}
+  {icon && !icon.outline && icon.hex !== icon.darkHex && (
+    <>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={`#${icon.hex}`} class="h-3 w-3 shrink-0 dark:hidden">
+        <path d={icon.path} />
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={`#${icon.darkHex}`} class="hidden h-3 w-3 shrink-0 dark:block">
+        <path d={icon.path} />
+      </svg>
+    </>
+  )}
+  {label}
+</span>

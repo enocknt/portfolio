@@ -1,0 +1,166 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
+import { site, siteMeta, expertise, type Locale } from '../data/site';
+import { education } from '../data/education';
+import { experience } from '../data/experience';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang?: Locale;
+  altHref: string;
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { lang = 'pt', altHref, title, description, noindex = false } = Astro.props;
+const t = ui[lang];
+const s = site[lang];
+const pageTitle = title ? `${title} · ${s.name}` : `${s.name} — ${s.role}`;
+const pageDescription = description ?? s.summary;
+const siteUrl = Astro.site?.origin ?? `https://${siteMeta.domain}`;
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const alternateUrl = new URL(altHref, siteUrl).toString();
+const ptUrl = lang === 'pt' ? canonicalUrl : alternateUrl;
+const enUrl = lang === 'pt' ? alternateUrl : canonicalUrl;
+const ogLocale = lang === 'pt' ? 'pt_BR' : 'en_US';
+const ogLocaleAlternate = lang === 'pt' ? 'en_US' : 'pt_BR';
+
+const alumniOf = [...new Set(education[lang].map((item) => item.school))].map((name) => ({
+  '@type': 'EducationalOrganization',
+  name
+}));
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: s.name,
+  jobTitle: s.role,
+  description: s.summary,
+  url: siteUrl,
+  image: new URL(siteMeta.avatarUrl, siteUrl).toString(),
+  knowsAbout: expertise[lang],
+  worksFor: { '@type': 'Organization', name: experience[lang][0].company },
+  alumniOf,
+  sameAs: [siteMeta.socials.github, siteMeta.socials.linkedin, siteMeta.blogUrl],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Natal',
+    addressRegion: 'RN',
+    addressCountry: 'BR'
+  }
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: s.name,
+  url: siteUrl,
+  inLanguage: t.htmlLang,
+  author: { '@type': 'Person', name: s.name, url: siteUrl }
+};
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#6C63FF" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hreflang="pt-BR" href={ptUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={ptUrl} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={`${siteUrl}/og-image.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={`${siteUrl}/og-image.png`} />
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+    <script is:inline>
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (stored === 'dark' || (!stored && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body class="bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100 transition-colors">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-accent-500 focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+    >
+      {t.skipToContent}
+    </a>
+    <Header lang={lang} altHref={altHref} />
+    <main id="main-content" class="mx-auto max-w-4xl px-6 py-12 sm:py-16">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <BackToTop />
+    <script is:inline>
+      const revealEls = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window && revealEls.length) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -60px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+    <script is:inline>
+      // Email is never written into the HTML as a plain mailto: link (keeps it out of
+      // static-scraper reach) — it's assembled from data attributes only on click.
+      document.querySelectorAll('[data-email-open]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const user = el.getAttribute('data-email-user');
+          const domain = el.getAttribute('data-email-domain');
+          if (user && domain) window.location.href = `mailto:${user}@${domain}`;
+        });
+      });
+    </script>
+    <script is:inline define:vars={{ domain: siteMeta.domain }}>
+      // Only count visits on the real production domain, not local dev/preview builds.
+      if (location.hostname === domain) {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = '//gc.zgo.at/count.js';
+        s.setAttribute('data-goatcounter', 'https://enocknt.goatcounter.com/count');
+        document.body.appendChild(s);
+      }
+    </script>
+  </body>
+</html>
