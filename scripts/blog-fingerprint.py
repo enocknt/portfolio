@@ -16,7 +16,12 @@ URL = f"https://dev.to/api/articles?username={USERNAME}&per_page=1000"
 
 
 def main() -> int:
-    request = urllib.request.Request(URL, headers={"User-Agent": "enock.com.br-blog-sync"})
+    # Accept-Encoding: identity — dev.to's CDN can serve a badly stale gzip variant of
+    # this endpoint, which would silently fingerprint an empty post list.
+    request = urllib.request.Request(
+        URL,
+        headers={"User-Agent": "enock.com.br-blog-sync", "Accept-Encoding": "identity"},
+    )
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             articles = json.load(response)

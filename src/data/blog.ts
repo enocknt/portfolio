@@ -32,22 +32,32 @@ export function getBlogPosts(): Promise<BlogPost[]> {
   return cached;
 }
 
+// Failures here intentionally break the build. Returning an empty list instead would
+// silently publish a site whose blog section looks like nothing was ever written.
 async function fetchBlogPosts(): Promise<BlogPost[]> {
-  try {
-    const res = await fetch(FEED_URL);
-    if (!res.ok) throw new Error(`dev.to API responded with ${res.status}`);
-    const articles: DevToArticle[] = await res.json();
-    return articles
-      .map((article) => ({
-        title: article.title,
-        link: article.url,
-        pubDate: new Date(article.published_at),
-        excerpt: excerptFrom(article.description ?? ''),
-        categories: Array.isArray(article.tag_list) ? article.tag_list : []
-      }))
-      .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
-  } catch (error) {
-    console.warn('[blog] failed to fetch dev.to articles:', error);
-    return [];
+  // dev.to's CDN keys this endpoint on Accept-Encoding and its gzip variant can be
+  // served badly stale (hours old), which silently yields an empty post list. Asking
+  // for an uncompressed response hits the variant that actually gets revalidated.
+  const res = await fetch(FEED_URL, { headers: { 'Accept-Encoding': 'identity' } });
+  if (!res.ok) throw new Error(`[blog] dev.to API responded with ${res.status}`);
+
+  const articles: DevToArticle[] = await res.json();
+  if (articles.length === 0) {
+    throw new Error(
+      `[blog] dev.to returned no articles for "${DEVTO_USERNAME}". Refusing to build, ` +
+        'since publishing an empty blog would hide every post. This is almost always a ' +
+        'transient API or CDN problem — retry the build. If the account genuinely has no ' +
+        'posts yet, remove this check.'
+    );
   }
+
+  return articles
+    .map((article) => ({
+      title: article.title,
+      link: article.url,
+      pubDate: new Date(article.published_at),
+      excerpt: excerptFrom(article.description ?? ''),
+      categories: Array.isArray(article.tag_list) ? article.tag_list : []
+    }))
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
 }
