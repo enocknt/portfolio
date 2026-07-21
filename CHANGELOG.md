@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-07-21
+
+### Added
+
+- Weekly scheduled deploy that keeps the blog in sync with dev.to without a manual trigger.
+- `scripts/blog-fingerprint.py`, which hashes the dev.to posts the blog mirrors (title, excerpt, tags, date) so new, edited and removed posts are all detected.
+
+### Changed
+
+- Scheduled runs now check that fingerprint against the published one and skip the build and deploy entirely when nothing changed, so a quiet week never produces a deploy. Releases and manual runs still deploy unconditionally.
+- Scheduled runs also skip deploying when dev.to cannot be reached, so a failed fetch can never publish an empty blog.
+
 ## [1.0.0] - 2026-07-21
 
 ### Added
@@ -24,4 +36,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automated deploy workflow publishing to `enocknt.github.io` via GitHub Actions, triggered on release; the published repository carries a generated README and license.
 - `README.md` and `LICENSE` (MIT) for the public repository.
 
+[1.1.0]: https://github.com/enocknt/portfolio/releases/tag/v1.1.0
 [1.0.0]: https://github.com/enocknt/portfolio/releases/tag/v1.0.0
